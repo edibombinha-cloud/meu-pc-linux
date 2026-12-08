@@ -14,7 +14,7 @@
   "forwardPorts": [6080],
   "portsAttributes": {
     "6080": {
-      "label": "Area de trabalho Windows 11",
+      "label": "Área de trabalho Linux (XFCE)",
       "onAutoForward": "openBrowser"
     }
   },
@@ -29,8 +29,8 @@
     }
   },
   "hostRequirements": {
-    "cpus": 32,
-    "memory": "128gb",
-    "storage": "128gb"
+    "cpus": 2,
+    "memory": "4gb",
+    "storage": "32gb"
   }
 }

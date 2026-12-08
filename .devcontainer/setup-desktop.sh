@@ -2,15 +2,31 @@
 set -euo pipefail
 
 sudo apt-get update
-sudo apt-get install -y --no-install-recommends xfce4 xfce4-goodies tigervnc-standalone-server tigervnc-common novnc websockify epiphany-browser thunar mousepad
+sudo apt-get install -y --no-install-recommends xfce4 xfce4-goodies tigervnc-standalone-server tigervnc-common tigervnc-tools novnc websockify dbus-x11 openssl curl epiphany-browser thunar mousepad
 sudo apt-get clean
 sudo rm -rf /var/lib/apt/lists/*
 
 mkdir -p "$HOME/.vnc" "$HOME/MeuPC" "$HOME/Pictures" "$HOME/Desktop"
 
-# Senha do acesso remoto - TROQUE depois dentro do Codespace com ~/MeuPC/trocar-senha.sh
-printf "1JUsVFtA\n1JUsVFtA\n" | vncpasswd -f > "$HOME/.vnc/passwd"
-chmod 600 "$HOME/.vnc/passwd"
+# Senha diferente para cada contêiner; nunca fica no repositório ou nos logs.
+umask 077
+if [ ! -e "$HOME/.vnc/passwd" ] && [ ! -e "$HOME/.vnc/desktop-password" ]; then
+  openssl rand -base64 6 > "$HOME/.vnc/desktop-password"
+  if ! vncpasswd -f < "$HOME/.vnc/desktop-password" > "$HOME/.vnc/passwd"; then
+    rm -f "$HOME/.vnc/passwd" "$HOME/.vnc/desktop-password"
+    exit 1
+  fi
+elif [ ! -s "$HOME/.vnc/passwd" ] || [ ! -s "$HOME/.vnc/desktop-password" ]; then
+  echo "Erro: arquivos de senha incompletos. O desktop não será iniciado." >&2
+  exit 1
+fi
+chmod 600 "$HOME/.vnc/passwd" "$HOME/.vnc/desktop-password"
+cat > "$HOME/MeuPC/ver-senha.sh" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+cat "$HOME/.vnc/desktop-password"
+EOF
+chmod 700 "$HOME/MeuPC/ver-senha.sh"
 
 # Papel de parede azul estilo Windows 11, gerado localmente
 convert -size 1920x1080 gradient:#0B5ED7-#00A4EF "$HOME/Pictures/windows11.jpg" 2>/dev/null || true
@@ -19,7 +35,7 @@ cat > "$HOME/.vnc/xstartup" <<'EOF'
 #!/bin/sh
 unset SESSION_MANAGER
 unset DBUS_SESSION_BUS_ADDRESS
-startxfce4 &
+exec dbus-run-session -- startxfce4
 EOF
 chmod +x "$HOME/.vnc/xstartup"
 
@@ -42,15 +58,4 @@ Terminal=false
 EOF
 chmod +x "$HOME/Desktop/Navegador.desktop" "$HOME/Desktop/Arquivos.desktop"
 
-# Trocar a senha dentro do Codespace, sem deixar a senha nova no GitHub
-cat > "$HOME/MeuPC/trocar-senha.sh" <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-echo "Digite a nova senha do desktop (maximo 8 caracteres) e confirme."
-vncpasswd
-vncserver -kill :1 2>/dev/null || true
-sleep 1
-vncserver :1 -geometry 1920x1080 -depth 24 -localhost no
-echo "Senha trocada. Recarregue a pagina do desktop no navegador."
-EOF
-chmod +x "$HOME/MeuPC/trocar-senha.sh"
+# A senha é gerada na criação e não é publicada no GitHub.
