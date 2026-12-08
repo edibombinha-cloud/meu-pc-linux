@@ -1,43 +1,35 @@
-# Meu PC Linux - Ubuntu no navegador, estilo Windows 11
+# Meu PC Linux no navegador (Ubuntu + XFCE)
 
-PC virtual no GitHub Codespaces (Ubuntu 24.04), com desktop no navegador
-em estilo Windows 11: barra inferior, navegador, arquivos e terminal.
+Este repositório configura um ambiente Linux Ubuntu 24.04 com desktop XFCE, acessível pelo navegador em um GitHub Codespace. A interface pode lembrar um desktop tradicional, mas **isto é Linux, não Windows**: não é uma instalação do Windows e não executa programas `.exe` do Windows de forma nativa.
 
-## Como abrir
+## Criar e abrir um Codespace
 
-1. Apague qualquer Codespace antigo deste repositorio.
-2. No GitHub, em Code > Codespaces > Create codespace on main.
-3. Escolha a maquina de **32 cores / 128 GB** (a maior do gratuito).
-4. A primeira criacao leva alguns minutos. A porta **6080** abre sozinha
-   no navegador, com o desktop.
-5. Quando pedir a senha do VNC, use a senha gerada e enviada no chat.
-   Ela tambem esta no arquivo `.devcontainer/setup-desktop.sh`.
+1. No GitHub, confira manualmente a lista de Codespaces existentes na sua conta. **Não apague instâncias antigas** para seguir estas instruções; confirme antes se alguma ainda é necessária.
+2. Neste repositório, escolha **Code > Codespaces > Create codespace on main**. Selecione uma máquina com pelo menos **2 CPUs e 4 GB de memória** (a configuração deste projeto pede esse mínimo). A disponibilidade e os tamanhos oferecidos dependem da conta e do GitHub.
+3. Aguarde a preparação do ambiente. O desktop é servido pelo noVNC na porta **6080**; abra essa porta no painel **Ports** do Codespace, se o navegador não abrir automaticamente.
+4. Mantenha a porta **6080 privada**. Não a altere para pública e não encaminhe a porta **5901**; o acesso previsto é somente pelo noVNC em 6080.
+5. Para consultar a senha VNC individual deste Codespace, abra o terminal e rode:
 
-## Potencia e cota gratis
+   ```bash
+   bash ~/MeuPC/ver-senha.sh
+   ```
 
-- Configurado para 32 cores, 128 GB de memoria e 128 GB de armazenamento.
-- O plano gratis tem 120 core-horas por mes. Com 32 cores, isso dura
-  so **3h45 por mes**. Use o PC grande so quando precisar de forca
-  total; para uso leve, crie um Codespace menor.
-- E Linux, nao e Windows de verdade: nao roda programas `.exe`.
+   Use a senha exibida para entrar no desktop. Ela é específica do ambiente; não compartilhe nem publique essa informação.
 
-## Trocar a senha (importante)
+## Segurança e reconstrução
 
-O repositorio e publico, entao a senha que esta no arquivo de setup
-fica visivel para quem abrir o repositorio. Assim que abrir o PC
-pela primeira vez, troque a senha dentro dele:
+Uma senha VNC compartilhada antiga foi exposta no histórico do repositório. **Não a reutilize.** Use somente a senha individual consultada pelo comando acima. Este README não inclui a senha antiga.
 
-1. Abra o terminal no desktop.
-2. Rode: `bash ~/MeuPC/trocar-senha.sh`
-3. Digite a nova senha (maximo 8 caracteres) e confirme.
-4. Recarregue a pagina do desktop.
+Antes de reconstruir um Codespace, faça cópia de segurança do que precisar. Arquivos fora de `/workspaces` podem não sobreviver à reconstrução ou à remoção do ambiente; salve seus arquivos importantes no repositório/workspace ou em outro local seguro antes de prosseguir. A criação destas instruções não apaga nem altera Codespaces já existentes.
 
-Essa troca so vale dentro do Codespace, nao vai para o GitHub.
+## Recursos e custos
 
-## O que ja vem instalado
+A configuração solicita uma máquina mínima de **2 CPUs, 4 GB de memória e 32 GB de armazenamento**. O custo real e a disponibilidade dependem do plano, da região, do tipo/duração da máquina e das cotas e políticas atuais do GitHub. O uso pode consumir cotas incluídas e gerar cobrança; **não há garantia de que será gratuito**. Confira a página de faturamento e os limites da sua conta antes de criar ou manter o Codespace ligado.
 
-- Desktop XFCE + TigerVNC + noVNC (porta 6080, 1920x1080)
-- Navegador Epiphany, gerenciador de arquivos Thunar
-- Python 3.12, Node LTS, ffmpeg, imagemagick e ferramentas de build
-- Pastas em `~/MeuPC`: Documentos, Downloads, Projetos, Anotacoes, Exportados
-- Papel de parede azul em `~/Pictures/windows11.jpg`
+## Componentes do ambiente
+
+- Ubuntu 24.04 com desktop XFCE, TigerVNC e noVNC (acesso pelo navegador na porta 6080)
+- Navegador Epiphany e gerenciador de arquivos Thunar
+- Python 3.12, Node LTS, ffmpeg, ImageMagick e ferramentas de build
+- Pastas de trabalho em `~/MeuPC`: Documentos, Downloads, Projetos, Anotações e Exportados
+- Papel de parede em `~/Pictures/windows11.jpg`
