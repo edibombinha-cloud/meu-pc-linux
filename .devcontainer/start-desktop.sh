@@ -20,8 +20,20 @@ vncserver :1 -geometry 1920x1080 -depth 24 -localhost yes -SecurityTypes VncAuth
 nohup websockify --web=/usr/share/novnc 6080 127.0.0.1:5901 > "$HOME/.vnc/novnc.log" 2>&1 &
 pid=$!
 echo "$pid" > "$HOME/.vnc/novnc.pid"
-sleep 2
-if ! kill -0 "$pid" 2>/dev/null || ! curl --fail --silent --max-time 5 http://127.0.0.1:6080/vnc.html >/dev/null; then
+# O proxy pode demorar para responder após a inicialização do Codespace.
+# Tente por até 30 vezes e encerre se o processo terminar antes disso.
+ready=false
+for attempt in $(seq 1 30); do
+  if ! kill -0 "$pid" 2>/dev/null; then
+    break
+  fi
+  if curl --fail --silent --max-time 1 http://127.0.0.1:6080/vnc.html >/dev/null; then
+    ready=true
+    break
+  fi
+  sleep 1
+done
+if [ "$ready" != true ]; then
   kill "$pid" 2>/dev/null || true
   rm -f "$HOME/.vnc/novnc.pid"
   vncserver -kill :1 2>/dev/null || true
